@@ -21,6 +21,20 @@ fi
 
 rm -rf "$HERE/site"
 cp -a "$DASH/dist" "$HERE/site"
+# The main address is the public homepage (owner, Dec 7 2026). The admin
+# dashboard's start page and scripts go in _d/, which the server never serves
+# directly: its root .htaccess (on the server only, not in this public repo)
+# maps the private admin address and the public email-link pages
+# (/confirmed, /reset-password, /forgot-password) onto it.
+mkdir "$HERE/site/_d"
+mv "$HERE/site/index.html" "$HERE/site/_d/index.html"
+mv "$HERE/site/assets" "$HERE/site/_d/assets"
+cp "$DASH/landing/index.html" "$HERE/site/index.html"
+# The dashboard must load its files relative to its address, never from /assets.
+if grep -q '"/assets/' "$HERE/site/_d/index.html"; then
+  echo "The dashboard build links /assets/ directly: it would break at its private address. Not shipping it." >&2
+  exit 1
+fi
 cp -a "$APP/dist-web-app" "$HERE/site/app"
 cat > "$HERE/site/app/.htaccess" <<'HT'
 # Apparently web app: send any /app/... path to the app's start file.
