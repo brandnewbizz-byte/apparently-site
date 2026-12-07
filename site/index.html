@@ -69,11 +69,12 @@ src="https://www.facebook.com/tr?id=1405874714784256&ev=PageView&noscript=1"
   .free { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
   .free a { color: #c4b5fd; }
 
-  .phones { position: relative; height: 560px; }
-  .phones img { position: absolute; width: 270px; height: auto; border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.55); border: 1px solid var(--line); }
+  /* Real phone screenshots (iPhone, 1320x2868) in a dark phone frame. */
+  .phones { position: relative; height: 680px; }
+  .phones img { position: absolute; width: 270px; height: auto; border-radius: 38px; border: 7px solid #050308; outline: 1px solid #3a3046; box-shadow: 0 30px 80px rgba(0,0,0,.6); background: #050308; }
   .phones .p1 { left: 50%; top: 0; transform: translateX(-50%); z-index: 2; }
-  .phones .p2 { left: 2%; top: 70px; transform: rotate(-7deg); opacity: .9; }
-  .phones .p3 { right: 2%; top: 70px; transform: rotate(7deg); opacity: .9; }
+  .phones .p2 { left: 0; top: 70px; transform: rotate(-7deg); filter: brightness(.85); }
+  .phones .p3 { right: 0; top: 70px; transform: rotate(7deg); filter: brightness(.85); }
 
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 10px 0 60px; }
   .card { background: rgba(23,18,31,.85); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
@@ -97,16 +98,16 @@ src="https://www.facebook.com/tr?id=1405874714784256&ev=PageView&noscript=1"
     .hero { grid-template-columns: 1fr; text-align: center; padding-top: 18px; }
     .lead { margin-left: auto; margin-right: auto; }
     .badges { justify-content: center; }
-    .phones { height: 440px; }
-    .phones img { width: 210px; }
+    .phones { height: 540px; }
+    .phones img { width: 210px; border-radius: 30px; border-width: 6px; }
     .cards { grid-template-columns: 1fr 1fr; }
     .spot { grid-template-columns: 1fr; text-align: center; }
     .spot .avs { justify-content: center; }
     .spot p { margin-left: auto; margin-right: auto; }
   }
   @media (max-width: 520px) {
-    .phones { height: 380px; }
-    .phones img { width: 180px; }
+    .phones { height: 470px; }
+    .phones img { width: 180px; border-radius: 26px; border-width: 5px; }
     .phones .p2 { left: -6%; } .phones .p3 { right: -6%; }
     .cards { grid-template-columns: 1fr; }
     .spot .avs img { height: 150px; }
@@ -133,9 +134,9 @@ src="https://www.facebook.com/tr?id=1405874714784256&ev=PageView&noscript=1"
       <p class="free">Free on iPhone and Android. No phone handy? <a href="/app/">Open it in your browser</a>.</p>
     </div>
     <div class="phones" aria-hidden="true">
-      <img class="p2" src="/home/screen-2.webp" alt="" width="540" height="960" />
-      <img class="p3" src="/home/screen-4.webp" alt="" width="540" height="960" />
-      <img class="p1" src="/home/screen-1.webp" alt="" width="540" height="960" />
+      <img class="p2" src="/home/rooms.webp" alt="" width="540" height="1173" />
+      <img class="p3" src="/home/feed.webp" alt="" width="540" height="1173" />
+      <img class="p1" src="/home/spot-room.webp" alt="" width="540" height="1173" />
     </div>
   </section>
 
