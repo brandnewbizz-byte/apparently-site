@@ -369,13 +369,16 @@ hBuy.addEventListener('click',function(){var e=HO.list[HO.c];if(e)post({type:'bu
 // ---------- moving ----------
 var keys={},last=performance.now();
 var doorT=0;
-function step(dt){var fw=0,st=0,turn=0;
+var yawV=0,turnV=0,myView=false;
+function step(dt){var fw=0,st=0,turn=0;turnV=0;
  if(keys.w||keys.arrowup)fw+=1;if(keys.s||keys.arrowdown)fw-=1;if(keys.a)st-=1;if(keys.d)st+=1;if(keys.arrowleft||keys.q)turn-=1;if(keys.arrowright||keys.e)turn+=1;
  var moved=false;
  if(turn){cam.yaw+=turn*1.8*dt;moved=true;}
  if(fw||st){target=null;var sp=2.4*dt,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);cam.x+=(sy*fw+cy*st)*sp;cam.z+=(-cy*fw+sy*st)*sp;moved=true;}
- else if(target){var dx=target.x-cam.x,dz=target.z-cam.z,dd=Math.hypot(dx,dz);if(dd<0.05)target=null;else{var k=Math.min(1,3.4*dt/dd);cam.x+=dx*k;cam.z+=dz*k;
-   if(!target.keep){var want=Math.atan2(dx,-dz),dy=((want-cam.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;cam.yaw+=dy*Math.min(1,dt*3);}moved=true;}}
+ else if(target){var dx=target.x-cam.x,dz=target.z-cam.z,dd=Math.hypot(dx,dz);if(dd<0.05)target=null;else{if(target.tot==null)target.tot=dd;var k=Math.min(1,2.8*Math.max(0.35,Math.min(1,dd/0.8))*dt/dd);cam.x+=dx*k;cam.z+=dz*k;
+   // the view turns gently after me (owner, Dec 23 2026): not for a short step, not once I've swiped to look around
+   if(!myView){var want=Math.atan2(dx,-dz),dy=((want-cam.yaw+Math.PI*5)%(Math.PI*2))-Math.PI;turnV=Math.max(-1.4,Math.min(1.4,dy*1.7))*Math.max(0,Math.min(1,(target.tot-1.2)/1.6));}moved=true;}}
+ yawV+=(turnV-yawV)*Math.min(1,dt*5);if(Math.abs(yawV)>0.004){cam.yaw+=yawV*dt;moved=true;}
  // walked into the door (keys or a tap by it): out of the shop (owner, Dec 18 2026)
  if(moved&&cam.z>9.32&&Math.abs(cam.x)<0.8&&performance.now()-doorT>3000){doorT=performance.now();target=null;post({type:'door',walked:true});}
  if(moved){clampCam();dirty=true;}
@@ -402,7 +405,7 @@ addEventListener('blur',function(){keys={};});
 // what's under a tap: a thing, or a spot on the floor
 function ray(px,py){var b=basis(),f=fovY(),a=cv.width/cv.height,t=Math.tan(f/2);var xn=(px/innerWidth)*2-1,yn=1-(py/innerHeight)*2;
  var d=[b.f[0]+b.r[0]*xn*t*a+b.u[0]*yn*t,b.f[1]+b.r[1]*xn*t*a+b.u[1]*yn*t,b.f[2]+b.r[2]*xn*t*a+b.u[2]*yn*t];var l=Math.hypot(d[0],d[1],d[2]);return [d[0]/l,d[1]/l,d[2]/l];}
-function tap(px,py){var d=ray(px,py),o=eyeP(),best=null,bt=1e9;
+function tap(px,py){var d=ray(px,py),o=eyeP(),best=null,bt=1e9;myView=false;
  picks.forEach(function(p){var dn=d[0]*p.n[0]+d[2]*p.n[2];if(Math.abs(dn)<1e-4)return;var t=((p.x-o[0])*p.n[0]+(p.z-o[2])*p.n[2])/dn;if(t<=0||t>bt)return;
   var hx=o[0]+d[0]*t,hy=o[1]+d[1]*t,hz=o[2]+d[2]*t;var r=cross([0,1,0],p.n);var lx=(hx-p.x)*r[0]+(hz-p.z)*r[2];
   if(Math.abs(lx)<=p.w/2+0.05&&hy>=p.y-0.15&&hy<=p.y+p.h+0.05){bt=t;best=p;}});
@@ -414,26 +417,21 @@ function tap(px,py){var d=ray(px,py),o=eyeP(),best=null,bt=1e9;
  if(hit){post(hit);return;}
  var f=floorAt(px,py);if(f)target={x:f[0],z:f[1]};}
 // the spot on the floor under a point of the screen
-function floorAt(px,py){var d=ray(px,py),o=eyeP();if(d[1]>=-0.02)return null;var t=-o[1]/d[1];
- return [Math.max(-3,Math.min(3,o[0]+d[0]*t)),Math.max(1.6,Math.min(9.3,o[2]+d[2]*t))];}
-// is this point of the screen on my person?
-function onMe(px,py){var d=ray(px,py),o=eyeP(),p={x:cam.x,z:cam.z},n=facing(p),k=look3({look:mine.look,emoji:mine.emoji});var dn=d[0]*n[0]+d[2]*n[2];if(Math.abs(dn)<1e-4)return false;
- var t=((p.x-o[0])*n[0]+(p.z-o[2])*n[2])/dn;if(t<=0)return false;var hx=o[0]+d[0]*t,hy=o[1]+d[1]*t,hz=o[2]+d[2]*t,r=cross([0,1,0],n);
- return Math.abs((hx-p.x)*r[0]+(hz-p.z)*r[2])<=k.w/2+0.15&&hy>=-0.1&&hy<=k.h+0.15;}
+function floorAt(px,py){var d=ray(px,py),o=eyeP();var t=d[1]<-0.02?-o[1]/d[1]:12; // a tap on a wall: walk up to it
 
+ return [Math.max(-3,Math.min(3,o[0]+d[0]*t)),Math.max(1.6,Math.min(9.3,o[2]+d[2]*t))];}
 // touch / mouse: tap to walk, or drag to look (no joystick: owner, Dec 23 2026)
 var drags={};
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.addEventListener('pointerdown',function(e){hideHint();if(onHolo(e))return;
- drags[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),carry:onMe(e.clientX,e.clientY)};});
+ drags[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};});
 document.addEventListener('pointermove',function(e){var d=drags[e.pointerId];if(!d)return;
- if(d.carry){var f=floorAt(e.clientX,e.clientY);if(f)target={x:f[0],z:f[1],keep:true};return;}
+ if(!d.mv){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<14)return;d.mv=true;d.x=e.clientX;d.y=e.clientY;myView=true;yawV=0;return;} // a wobbly tap is still a tap
  cam.yaw-=(e.clientX-d.x)*0.006;cam.pitch=Math.max(-0.75,Math.min(0.25,cam.pitch+(e.clientY-d.y)*0.005));d.x=e.clientX;d.y=e.clientY;dirty=true;});
 function end(e){var d=drags[e.pointerId];if(!d)return;delete drags[e.pointerId];
- if(d.carry)return; // carried my person (or just touched them): nothing else
- if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>=10)post({type:'cam',cx:cam.x,cz:cam.z,yaw:cam.yaw});
- if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<10&&performance.now()-d.t<450)tap(e.clientX,e.clientY);}
-document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ if(d.mv)post({type:'cam',cx:cam.x,cz:cam.z,yaw:cam.yaw});
+ else if(performance.now()-d.t<600)tap(e.clientX,e.clientY);}
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',function(e){delete drags[e.pointerId];}); // the phone took the touch: not a tap
 
 var hint=document.getElementById('hint'),hid=false;function hideHint(){if(hid)return;hid=true;hint.style.opacity='0';}
 if(D.cam)hideHint();else setTimeout(hideHint,6000); // rebuilt (new colours): no hint again
