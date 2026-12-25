@@ -13949,11 +13949,12 @@ var CFG={
 if(!CFG){K='park';CFG={sky:['#4C97EE','#A9D6FF','#E4F3FF'],fog:'#D5ECFB',fogd:0.0075,sun:[0.42,0.82,0.38],sunc:[1,0.95,0.84],skyA:[0.56,0.66,0.78],gndA:[0.36,0.42,0.3],lit:0};}
 
 // The digital look (owner, Dec 24 2026: "I want you to know that you're in a digital world ... the tree should be some sort
-// of see-through or holographic", "feel like it is still an app"): trees are holograms, the place itself has calm colours so
-// people stand out, and a fine grid of dots lies on the ground. calm: colour taken out, lighter, cooler. holo: low, high, glow.
-var LOOK={park:{calm:[0.36,0.36,0.8],grid:1,lo:'#14B8A6',hi:'#6D5CF6',glow:0.6},beach:{calm:[0.3,0.16,0.4],grid:0.8,lo:'#22D3EE',hi:'#A855F7',glow:1.4},
- estates:{calm:[0.38,0.4,0.8],grid:1,lo:'#14B8A6',hi:'#6D5CF6',glow:0.6},house:{calm:[0.42,0.2,0.4],grid:0,lo:'#14B8A6',hi:'#6D5CF6',glow:0.6},
- night:{calm:[0.12,0,0.3],grid:1.8,lo:'#22E6FF',hi:'#C084FC',glow:2.2}}[K];
+// of see-through or holographic"): the trees are holograms, and only the trees. The same day the owner asked for the place's
+// own colours back ("the room lost its color ... you didn't only make the trees holographic"), so calm (colour taken out,
+// lighter, cooler) and the ground grid stay off. holo: low, high, glow.
+var LOOK={park:{calm:[0,0,0],grid:0,lo:'#00B84A',hi:'#00A3FF',glow:0.6},beach:{calm:[0,0,0],grid:0,lo:'#22D3EE',hi:'#A855F7',glow:1.4},
+ estates:{calm:[0,0,0],grid:0,lo:'#00B84A',hi:'#00A3FF',glow:0.6},house:{calm:[0,0,0],grid:0,lo:'#00B84A',hi:'#00A3FF',glow:0.6},
+ night:{calm:[0,0,0],grid:0,lo:'#22E6FF',hi:'#C084FC',glow:2.2}}[K];
 
 // ---------- shaders ----------
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;}
@@ -13969,7 +13970,7 @@ var FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecis
 'if(holo>0.5){vec3 hv=eye-vP;float hd=length(hv);float nv=dot(N,hv/hd);if(nv<0.)discard;float fr=pow(1.-nv,1.7);float nr=clamp(1.15-hd/38.,0.,1.);'+
 'float ln=smoothstep(0.55,0.95,sin(vP.y*26.-clk*1.4))*nr;float sw=smoothstep(0.955,1.,sin(vP.y*0.75-clk*0.9+(vP.x+vP.z)*0.12));'+
 'vec3 hc=mix(hA,hB,clamp(vP.y/5.4,0.,1.));float bit=step(2.9,tx.r+tx.g+tx.b);hc=mix(hc,tx.rgb,0.3*(1.-bit));'+
-'hc=mix(hc,vec3(1.),clamp(sw*0.55+fr*holo*0.18,0.,0.8));hc=mix(hc,holo>1.?vec3(1.):hc*0.82,ln*0.5);float al=0.17+0.62*fr+0.26*ln+0.22*sw;al=mix(al,0.35+0.4*sin(clk*1.7+vP.x*7.+vP.z*5.),bit);'+
+'hc=mix(hc,vec3(1.),clamp(sw*0.55+fr*holo*0.18,0.,0.8));hc=mix(hc,holo>1.?vec3(1.):hc*0.82,ln*0.5);float al=0.3+0.52*fr+0.2*ln+0.2*sw;al=mix(al,0.35+0.4*sin(clk*1.7+vP.x*7.+vP.z*5.),bit);'+
 'float hf=clamp(1.-exp(-hd*fogd),0.,0.94);gl_FragColor=vec4(mix(hc,fog,hf*0.8),clamp(al,0.,0.92)*(1.-hf*0.55));return;}'+
 'if(gd>0.5){vec3 d1=texture2D(s2,vP.xz*0.42).rgb;vec3 d2=texture2D(s2,vP.xz*0.093+0.31).rgb;float mac=texture2D(s2,vP.xz*0.011+0.17).b;'+
 'float gr=clamp((tx.g-max(tx.r,tx.b))*8.,0.,1.);'+
